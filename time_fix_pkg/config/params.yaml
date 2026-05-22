@@ -1,0 +1,12 @@
+scan_process_node:
+  ros__parameters:
+    scan_topic_in: "/lidar/scan"         # 你的 RDK X5 发布的原始话题名
+    scan_topic_out: "/scan"              # 处理后发布的雷达话题名
+
+    # 过滤器设置 (单位: 米，相对于雷达中心)
+    # 假设雷达装在车头，车身在雷达后面，所以 min_x 是负数
+    box_min_x: -0.60  # 车身尾部距雷达0.55m + 5cm安全余量
+    box_max_x: 0.10   # 车身前部距雷达0.05m + 5cm余量(相机等突出物)
+    box_min_y: -0.34  # 车身半宽0.29m + 5cm安全余量
+    box_max_y: 0.34   # 车身半宽0.29m + 5cm安全余量
+    

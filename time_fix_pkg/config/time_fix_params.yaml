@@ -1,0 +1,6 @@
+# config/time_fix_params.yaml
+time_fix_node:
+  ros__parameters:
+    input_topic: "/lidar/scan"
+    output_topic: "/scan"
+    log_offset: true

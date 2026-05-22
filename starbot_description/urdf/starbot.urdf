@@ -1,0 +1,79 @@
+<?xml version="1.0"?>
+<robot name="starbot">
+  <link name="base_footprint" />
+  
+  <!-- base link -->
+  <link name="base_link">
+  <visual>
+    <origin xyz="0 0 0.0" rpy="0 0 0" />
+    <geometry>
+      <box size="0.60 0.58 0.27" />
+    </geometry>
+    <material name="red">
+      <color rgba="0.8 0.2 0.2 1.0" />
+    </material>
+  </visual>
+  </link>
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint" />
+    <child link="base_link" />
+    <origin xyz="0.0 0.0 0.135" rpy="0 0 0" />
+  </joint>
+
+  <!-- laser link -->
+  <link name="laser_link">
+  <visual>
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <geometry>
+      <box size="0.03 0.03 0.015" />
+    </geometry>
+    <material name="green">
+      <color rgba="0.2 0.8 0.2 1.0" />
+    </material>
+  </visual>
+  </link>
+  <joint name="laser_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="laser_link" />
+    <origin xyz="0.25 0 0.16" rpy="0 0 0" />
+  </joint>
+
+  <!-- Realsense D435i 相机基座链接 -->
+  <link name="camera_link">
+  <visual>
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <geometry>
+      <box size="0.025 0.09 0.025" />
+    </geometry>
+    <material name="black">
+      <color rgba="0.0 0.0 0.0 1.0" />
+    </material>
+  </visual>
+  </link>
+
+  <!-- 相机关节：安装在底盘最前方上方 -->
+  <joint name="camera_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="camera_link" />
+    <origin xyz="0.28 0 0.14" rpy="0 0 0" />
+  </joint>
+
+  <!-- IMU link -->
+  <link name="imu_link">
+  <visual>
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <geometry>
+      <box size="0.02 0.02 0.02" />
+    </geometry>
+    <material name="blue">
+      <color rgba="0.2 0.2 0.8 1.0" />
+    </material>
+  </visual>
+  </link>
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="imu_link" />
+    <origin xyz="0.25 0 0.135" rpy="0 0 0" />
+  </joint>
+
+</robot>

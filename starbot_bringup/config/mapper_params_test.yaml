@@ -1,0 +1,58 @@
+slam_toolbox:
+  ros__parameters:
+    # ========== 雷达参数适配 (保持不变) ==========
+    angle_min: 0.0
+    angle_max: 6.28318530718
+    angle_increment: 0.015707963
+    min_laser_range: 0.08
+    max_laser_range: 18.0
+    
+    # ========== 坐标系设置 (保持不变) ==========
+    base_frame: "base_footprint"
+    odom_frame: "odom"
+    map_frame: "map"
+    scan_topic: "/scan"
+    
+    # ========== 核心优化：解决更新慢的问题 ==========
+    # 1. 降低丢包率
+    throttle_scans: 1             # [修改] 之前是2。改为1，表示处理每一帧雷达数据，不丢弃，提高建图流畅度
+    scan_queue_size: 50           # [修改] 稍微增大队列，防止处理不过来时丢数据
+    
+    # 2. 增加TF容忍度 (针对MicroROS/WiFi延迟)
+    transform_timeout: 0.2        # [修改] 之前0.03(30ms)太极限了。改为0.2s，防止因网络波动导致雷达数据被丢弃
+    
+    # ========== 核心优化：提高地图更新频率 ==========
+    # 地图更新慢的主要原因通常是这里：机器人觉得你没怎么动，所以不更新
+    map_update_interval: 0.5      # [修改] 之前1.0。缩短地图发布间隔，让Rviz画面更流畅
+    
+    # ========== 关键帧阈值 (决定建图细致程度) ==========
+    # 只要机器人移动了这么点距离/角度，就插入新节点更新地图
+    minimum_travel_distance: 0.05  # [修改] 之前0.12(12cm)。改为5cm，微小移动也能触发地图更新
+    minimum_travel_heading: 0.1    # [修改] 之前0.25(14度)。改为约5.7度，转弯时地图更新更及时
+    
+    # ========== 建图质量与精度 ==========
+    resolution: 0.05              # 5cm分辨率对于普通室内导航足够。如果想要超精细，可改为0.025，但CPU消耗会翻倍
+    use_scan_matching: true
+    use_scan_barycenter: false    # 保持false，对于一般的2D雷达，使用端点匹配更准
+    
+    # ========== 匹配搜索参数 (更稳) ==========
+    correlation_search_space_dimension: 0.5 # [微调] 稍微扩大搜索范围，防止运动过快跟丢
+    coarse_search_angle_offset: 0.2
+    coarse_angle_resolution: 0.03 # [微调] 稍微提高角度分辨率
+    
+    # ========== 后端优化参数 ==========
+    optimization_radius: 20.0             # 局部优化的范围
+    link_match_minimum_response_fine: 0.1
+    loop_match_minimum_response_fine: 0.3 # 回环检测的置信度阈值
+    
+    # ========== 求解器设置 ==========
+    solver_plugin: "solver_plugins::CeresSolver"
+    ceres_linear_solver: "SPARSE_NORMAL_CHOLESKY"
+    ceres_preconditioner: "SCHUR_JACOBI"
+    ceres_num_threads: 4              # [修改] 增加线程数，提升优化速度，适合多核CPU
+    
+    # ========== 模式设置 ==========
+    mode: "mapping"
+    enable_interactive_mode: true
+    enable_lifelong_mapping: true # 终身建图模式，适合不断变化的场景
+    debug_logging: false

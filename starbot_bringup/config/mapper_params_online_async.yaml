@@ -1,0 +1,53 @@
+slam_toolbox:
+  ros__parameters:
+
+    # ========== 坐标系设置 (必须与 main.cpp 一致) ==========
+    odom_frame: odom              # 如果使用EKF，请改为 odom_combined
+    base_frame: base_footprint    # 对应你代码中的 child_frame_id
+    map_frame: map
+    scan_topic: /scan             # 确保你的雷达驱动发布在此话题
+
+    # ========== 雷达数据处理 (核心修复) ==========
+    # 注意：不要在此处硬编码 angle_min/max/increment
+    # 算法会自动从 /scan 话题的消息头中读取，避免出现 "expected 452" 报错
+    min_laser_range: 0.15         # 略微调大，过滤掉小车自身的支柱或线缆噪声
+    max_laser_range: 15.0         # 根据MS200性能，超过15m的数据通常噪声较大
+    
+    # ========== 性能与频率控制 ==========
+    # MS200是10Hz雷达，建议实时处理以保证匹配精度
+    throttle_scans: 1             
+    transform_publish_period: 0.05 # TF发布频率 (20Hz)
+    map_update_interval: 1.0       # 地图更新频率 (1Hz)，降低上位机绘图压力
+    resolution: 0.05               # 地图分辨率 5cm
+
+    # ========== 运动更新阈值 (针对你的底盘微调) ==========
+    # 只有当机器人移动或旋转超过以下阈值时，才更新地图。
+    # 鉴于你之前里程计旋转积分偏小，调低旋转阈值有助于捕捉转向动作。
+    minimum_travel_distance: 0.08  # 移动 8cm 更新一次
+    minimum_travel_heading: 0.15   # 旋转约 8.6 度更新一次
+
+    # ========== 匹配与优化参数 ==========
+    use_scan_matching: true
+    use_scan_barycenter: false
+    minimum_time_interval: 0.1     # 两帧匹配之间的最小时间间隔
+    
+    # 搜索空间：数值越大越不容易丢位置，但计算量越大
+    correlation_search_space_dimension: 0.5
+    correlation_search_space_resolution: 0.01
+    correlation_search_space_smear_deviation: 0.1
+
+    # ========== 闭环检测 (Loop Closure) ==========
+    loop_search_maximum_distance: 3.0 # 回环搜索半径
+    optimize_on_first_loop: true
+    max_history_reports: 10
+
+    # ========== 解算器插件 (推荐使用 Ceres) ==========
+    solver_plugin: solver_plugins::CeresSolver
+    ceres_linear_solver: SPARSE_NORMAL_CHOLESKY
+    ceres_preconditioner: SCHUR_JACOBI
+    ceres_scrub_at_iteration: true
+    ceres_num_threads: 2           # 根据你的电脑性能可调大
+
+    # ========== 运行模式 ==========
+    mode: mapping                  # 持续建图模式
+    enable_interactive_mode: true  # 允许在Rviz中手动触发优化
